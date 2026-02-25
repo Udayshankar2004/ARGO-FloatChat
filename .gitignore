@@ -27,3 +27,7 @@ Thumbs.db
 backend/app/__pycache__/
 backend/app/routes/__pycache__/
 backend/app/routes/schemas/__pycache__/
+
+# Ignore frontend sub-repo and its node modules
+frontend/
+frontend/node_modules/
