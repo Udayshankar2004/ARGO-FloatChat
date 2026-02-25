@@ -1,0 +1,164 @@
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: #f4f6fb;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  transition: 0.3s;
+}
+
+.dark {
+  background: #0f0f0f;
+  color: white;
+}
+
+/* HEADER */
+
+.header {
+  padding: 14px 20px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg,#0077b6,#0096c7);
+  color: white;
+}
+
+.header button {
+  background: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+/* CHAT */
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bubble {
+  max-width: 75%;
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  animation: fade 0.2s ease;
+}
+
+.user {
+  align-self: flex-end;
+  background: #0077b6;
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.bot {
+  align-self: flex-start;
+  background: white;
+  border: 1px solid #ddd;
+  border-bottom-left-radius: 6px;
+}
+
+.dark .bot {
+  background: #1e1e1e;
+  border: 1px solid #333;
+}
+
+.bot-chart {
+  align-self: flex-start;
+  background: white;
+  border: 1px solid #ddd;
+  width: 80%;
+}
+
+.dark .bot-chart {
+  background: #1e1e1e;
+}
+
+.time {
+  font-size: 11px;
+  opacity: 0.5;
+  margin-top: 6px;
+}
+
+.typing {
+  opacity: 0.7;
+}
+
+/* CHIPS */
+
+.chips {
+  padding: 10px 20px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chips button {
+  background: #e3f2fd;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.dark .chips button {
+  background: #2a2a2a;
+  color: white;
+}
+
+/* INPUT */
+
+.input-bar {
+  display: flex;
+  gap: 10px;
+  padding: 16px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+}
+
+.dark .input-bar {
+  background: rgba(20,20,20,0.9);
+}
+
+.input-bar input {
+  flex: 1;
+  padding: 14px;
+  border-radius: 25px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+
+.dark .input-bar input {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  color: white;
+}
+
+.input-bar button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #0077b6;
+  color: white;
+  cursor: pointer;
+}
+
+/* ANIMATION */
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
