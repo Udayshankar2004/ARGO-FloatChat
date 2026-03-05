@@ -86,6 +86,32 @@ body {
   background: #1e1e1e;
 }
 
+.profile-viz {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  max-width: 95%;
+  width: 100%;
+  padding: 0;
+}
+
+.profile-text {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+}
+
+.dark .profile-text {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  color: #ccc;
+}
+
 .time {
   font-size: 11px;
   opacity: 0.5;

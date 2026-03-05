@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./App.css";
+import ProfileChart from "./ProfileChart";
+import RegionalMap from "./RegionalMap";
 import {
   Chart as ChartJS,
   LineElement,
@@ -37,6 +39,108 @@ function App() {
 
   function now() {
     return new Date().toLocaleTimeString();
+  }
+
+  /* ---------- PROFILE DATA DETECTION ---------- */
+
+  function isProfileData(text) {
+    /**
+     * Detect if response contains ARGO profile data
+     * More strict: requires Float ID AND Temperature/Salinity vs Depth format
+     * Prevents matching general ARGO explanations
+     */
+    if (!text || typeof text !== 'string') return false;
+    
+    // Must have explicit float ID format (not just the word in explanation)
+    const hasFloatId = /Float ID:\s*\d+/.test(text);
+    if (!hasFloatId) return false;
+    
+    // Must have depth measurements in the specific pattern: "0m: 28.5"
+    const hasDepthMeasurements = /\d+m:\s*[\d.]+/.test(text);
+    if (!hasDepthMeasurements) return false;
+    
+    // Must have "Location:" with coordinates pattern
+    const hasLocation = /Location:\s*\([^)]+°[^)]+°\)/.test(text);
+    if (!hasLocation) return false;
+    
+    return true;
+  }
+
+  function parseProfileData(text) {
+    /**
+     * Extract profile information from formatted text response
+     * Handles responses like: "🌊 ARGO Temperature Profile - Atlantic\nFloat ID: 2901208..."
+     */
+    if (!text || typeof text !== 'string') return null;
+    
+    try {
+      // Check if this looks like a profile response
+      if (!text.includes('Float ID:') || !text.includes('Depth:')) return null;
+
+      // Extract float ID
+      const floatIdMatch = text.match(/Float ID:\s*(\d+)/);
+      const float_id = floatIdMatch ? floatIdMatch[1] : "Unknown";
+
+      // Extract location (latitude, longitude)
+      const locationMatch = text.match(/Location:\s*\(([^,°]+)°,\s*([^°)]+)°\)/);
+      const latitude = locationMatch ? parseFloat(locationMatch[1]) : 0;
+      const longitude = locationMatch ? parseFloat(locationMatch[2]) : 0;
+
+      // Extract timestamp
+      const timestampMatch = text.match(/Timestamp:\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})/);
+      const timestamp = timestampMatch ? timestampMatch[1] : new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+      // Extract region
+      const regionMatch = text.match(/Profile - (\w+)/);
+      const region = regionMatch ? regionMatch[1].toLowerCase() : "default";
+
+      // Extract parameter type
+      let parameter = "temperature";
+      if (text.toLowerCase().includes("salinity")) parameter = "salinity";
+      if (text.toLowerCase().includes("oxygen")) parameter = "oxygen";
+
+      // Parse depth/value pairs from text
+      // Format: "0m: 28.5°C" or "0m: 35.1 PSU" or "0m: 230 mmol/kg"
+      const profileRegex = /(\d+)m:\s*([\d.]+)/g;
+      const profile = [];
+      let match;
+      
+      while ((match = profileRegex.exec(text)) !== null) {
+        const depth = parseInt(match[1]);
+        const value = parseFloat(match[2]);
+        
+        profile.push({
+          depth: depth,
+          [parameter]: value,
+          temperature: parameter === "temperature" ? value : null,
+          salinity: parameter === "salinity" ? value : null,
+          oxygen: parameter === "oxygen" ? value : null,
+          unit: parameter === "temperature" ? "°C" : parameter === "salinity" ? "PSU" : "mmol/kg"
+        });
+      }
+
+      // Only return if we found profile data
+      if (profile.length === 0) return null;
+
+      // Calculate statistics
+      const values = profile.map(p => p[parameter]).filter(v => v !== null);
+      const source = text.match(/Source:\s*([^\n]+)/)?.[1] || "Unknown";
+
+      return {
+        float_id,
+        latitude,
+        longitude,
+        timestamp,
+        region,
+        profile: profile,
+        parameter,
+        source,
+        profile_type: parameter + "_vs_depth"
+      };
+    } catch (e) {
+      console.error("Error parsing profile data:", e);
+      return null;
+    }
   }
 
   /* ---------- REAL STREAMING ---------- */
@@ -170,6 +274,32 @@ function App() {
             return (
               <div key={i} className="bubble bot-chart">
                 <Line data={chartData} />
+                <div className="time">{m.time}</div>
+              </div>
+            );
+          }
+
+          // Check if message contains ARGO profile data
+          const profileData = m.role === "bot" ? parseProfileData(m.text) : null;
+
+          if (profileData) {
+            const parameter = profileData.parameter || "temperature";
+            
+            return (
+              <div key={i} className="bubble bot profile-viz">
+                {/* Show formatted text response */}
+                <div className="profile-text">
+                  {m.text}
+                </div>
+
+                {/* Show profile chart if we have structured data */}
+                {profileData.float_id && profileData.profile && (
+                  <>
+                    <ProfileChart profileData={profileData} parameter={parameter} />
+                    <RegionalMap floatData={profileData} />
+                  </>
+                )}
+
                 <div className="time">{m.time}</div>
               </div>
             );
