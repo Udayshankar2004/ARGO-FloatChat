@@ -4,10 +4,11 @@ def rewrite_query(q: str) -> str:
 
     q = q.lower()
 
+    # Only do word-boundary safe replacements
     replacements = {
-        "temp": "sea surface temperature",
+        " sst ": " sea surface temperature ",
         "sst value": "numeric sea surface temperature",
-        "ocean temp": "sea surface temperature"
+        "sst data": "numeric sea surface temperature data"
     }
 
     for k,v in replacements.items():

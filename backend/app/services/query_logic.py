@@ -6,7 +6,13 @@ def analyze_query(query: str) -> dict:
         "ocean",
         "marine",
         "sst",
-        "temperature"
+        "temperature",
+        "argo",
+        "salinity",
+        "oxygen",
+        "float",
+        "profile",
+        "water"
     ]
 
     is_marine = any(word in query_lower for word in marine_keywords)
